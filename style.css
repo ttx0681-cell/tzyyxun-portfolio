@@ -1398,6 +1398,14 @@ main { overflow-x: clip; }
     animation:scrapbook-settle 1200ms cubic-bezier(.22,.6,.35,1) calc(300ms + var(--scrapbook-delay)) backwards;
   }
 
+  #projects .project-grid.scrapbook-vertical.scrapbook-entered {
+    overflow-anchor:none;
+  }
+
+  #projects .project-grid.scrapbook-vertical.scrapbook-entered .project-entrance {
+    animation-name:scrapbook-settle-vertical;
+  }
+
   #projects .scrapbook-step { animation:scrapbook-footstep 4.6s ease-in-out infinite; }
   #projects .scrapbook-step:nth-child(2) { animation-delay:-4.1s; }
   #projects .scrapbook-step:nth-child(3) { animation-delay:-3.6s; }
@@ -1430,6 +1438,11 @@ main { overflow-x: clip; }
   0% { translate:var(--scrapbook-x) var(--scrapbook-y); rotate:var(--scrapbook-angle); }
   82% { translate:0 -3px; rotate:0deg; }
   100% { translate:0 0; rotate:0deg; }
+}
+
+@keyframes scrapbook-settle-vertical {
+  from { translate:var(--scrapbook-x) var(--scrapbook-y); rotate:var(--scrapbook-angle); }
+  to { translate:0 0; rotate:0deg; }
 }
 
 @keyframes scrapbook-footstep {
@@ -2303,4 +2316,30 @@ footer p, footer > a:last-child { font-size:12.5px; }
   max-height: calc(100vh - 88px);
   max-height: calc(100dvh - 88px);
   object-fit: contain;
+}
+
+
+@media (max-width: 768px) {
+  #contact .contact-closing {
+    overflow-wrap: anywhere;
+  }
+
+  #contact .contact-closing > span {
+    display: block;
+  }
+
+  footer.section-wrap {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 18px;
+    padding-inline: 20px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  footer.section-wrap .wordmark {
+    width: auto;
+    line-height: 1.7;
+    white-space: normal;
+  }
 }

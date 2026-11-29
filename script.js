@@ -982,20 +982,23 @@ if (scrapbookGrid && 'IntersectionObserver' in window) {
   visibilityObserver.observe(scrapbookGrid);
 
   const entranceThreshold = .12;
-  const entranceObserver = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting || entry.intersectionRatio < entranceThreshold) return;
+  const singleColumn = matchMedia('(max-width: 640px)');
+  const entranceObserver = new IntersectionObserver(entries => {
+    const entry = entries[entries.length - 1];
+    if (!entry.isIntersecting || (!singleColumn.matches && entry.intersectionRatio < entranceThreshold)) return;
     entranceObserver.disconnect();
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      scrapbookGrid.classList.toggle('scrapbook-vertical', singleColumn.matches);
       positionScrapbookCluster();
       scrapbookGrid.classList.add('scrapbook-entered');
     }
-  }, {threshold:entranceThreshold});
+  }, {threshold:[0, entranceThreshold]});
   entranceObserver.observe(scrapbookGrid);
 
   scrapbookGrid.addEventListener('animationend', event => {
-    if (event.animationName !== 'scrapbook-settle') return;
+    if (event.animationName !== 'scrapbook-settle' && event.animationName !== 'scrapbook-settle-vertical') return;
     if (event.target !== scrapbookGrid.lastElementChild) return;
-    scrapbookGrid.classList.remove('scrapbook-entered');
+    scrapbookGrid.classList.remove('scrapbook-entered', 'scrapbook-vertical');
     previewCards.forEach(fitProjectPreview);
     layoutProjectScrapbook();
   });
@@ -1010,6 +1013,21 @@ function positionScrapbookCluster() {
     width:wrapper.offsetWidth,
     height:wrapper.offsetHeight
   }));
+  if (scrapbookGrid.classList.contains('scrapbook-vertical')) {
+    // Leave each grid slot in flow and draw the cards over the top of the board.
+    let top = slots[0].top - 4;
+    wrappers.forEach((wrapper, index) => {
+      const slot = slots[index];
+      const direction = index % 2 === 0 ? -1 : 1;
+      wrapper.style.setProperty('--scrapbook-x', direction * 5 + 'px');
+      wrapper.style.setProperty('--scrapbook-y', (top - slot.top) + 'px');
+      wrapper.style.setProperty('--scrapbook-angle', direction * 2 + 'deg');
+      wrapper.style.setProperty('--scrapbook-delay', index * 60 + 'ms');
+      top += Math.min(24, slot.height * .12);
+    });
+    return;
+  }
+
   const centre = (slots[0].x + slots[1].x) / 2;
   const twoColumns = slots[0].top === slots[1].top;
   const angles = [-7,6,5,-6,5];
